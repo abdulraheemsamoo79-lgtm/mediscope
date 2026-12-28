@@ -258,3 +258,13 @@ background:linear-gradient(145deg,rgba(18,185,129,.26),rgba(14,124,111,.14));bor
 .price-label{font-size:12px;font-weight:850;letter-spacing:1px;text-transform:uppercase;color:#8ff0d4}
 .price-val{font-size:23px;font-weight:900;color:#fff;letter-spacing:-.4px}
 .price-note{font-size:12.5px;color:rgba(255,255,255,.74)}
+
+/* Hero feature panel (static, no lag) */
+.hero-panel{display:grid;gap:12px}
+.hp-row{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.07);
+border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:16px 18px;
+box-shadow:0 18px 38px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.16)}
+.hp-icon{font-size:25px;width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:16px;
+background:linear-gradient(145deg,rgba(52,211,174,.34),rgba(14,124,111,.22));border:1px solid rgba(52,211,174,.4)}
+.hp-row b{display:block;color:#fff;font-size:16.5px}
+.hp-row small{color:rgba(255,255,255,.72);font-size:13px}
