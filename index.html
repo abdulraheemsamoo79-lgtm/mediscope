@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MediScope — Every Medicine, Explained</title>
+<meta name="description" content="Search any medicine and see what it does, its generic name, side effects, warnings and official label information — in simple English.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="nav wrap">
+  <div class="logo"><span class="logo-mark">✚</span>Medi<span>Scope</span></div>
+  <nav>
+    <a href="#medicines">Medicines</a>
+    <a href="#categories">Categories</a>
+    <a href="#safety">Safety</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Medicine information, made simple</div>
+      <h1>Every medicine,<br><em>explained clearly.</em></h1>
+      <p class="sub">Type any medicine name and instantly see what it is used for, its generic name, common brands, side effects and important warnings.</p>
+      <form id="searchForm" class="searchbox" autocomplete="off">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="Search a medicine… e.g. Panadol, Augmentin, Brufen" aria-label="Search a medicine">
+        <button type="submit">Search</button>
+      </form>
+      <div class="quick">
+        <span>Popular</span>
+        <button data-q="Panadol">Panadol</button>
+        <button data-q="Augmentin">Augmentin</button>
+        <button data-q="Brufen">Brufen</button>
+        <button data-q="Flagyl">Flagyl</button>
+        <button data-q="Risek">Risek</button>
+        <button data-q="Rigix">Rigix</button>
+      </div>
+      <div class="stats">
+        <div><b id="statCount">57</b><span>Common medicines<br>explained simply</span></div>
+        <div><b>100%</b><span>Free to use<br>No sign-up needed</span></div>
+        <div><b>Official</b><span>Label data for<br>full information</span></div>
+      </div>
+    </div>
+    <div class="hero-card" aria-hidden="true">
+      <div class="hc-top"><span class="hc-dot"></span> Medicine profile</div>
+      <div class="hc-name">Panadol</div>
+      <div class="hc-generic">Paracetamol</div>
+      <div class="hc-row"><span>Used for</span><b>Fever &amp; pain relief</b></div>
+      <div class="hc-row"><span>Category</span><b>Pain &amp; Fever</b></div>
+      <div class="hc-row"><span>Prescription</span><b class="green">Usually not needed</b></div>
+      <div class="hc-warn">⚠ Never take two paracetamol medicines together.</div>
+      <div class="hc-pills"><i></i><i></i><i></i></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="warnbar">
+    <b>Important:</b> MediScope is for information only — it is not medical advice. Never start, stop or change a medicine without asking a doctor or pharmacist. In an emergency, go to your nearest hospital.
+  </div>
+</div>
+
+<main class="wrap">
+  <section id="onlineSection" hidden>
+    <div class="section-head">
+      <h2 id="onlineTitle">Full information</h2>
+      <p>From the official medicine label. Tap any section to read it in detail.</p>
+    </div>
+    <div id="onlineResults"></div>
+  </section>
+
+  <section id="categories">
+    <div class="section-head">
+      <h2>Browse by category</h2>
+      <p>Find medicines by what they treat.</p>
+    </div>
+    <div id="cats" class="cats"></div>
+  </section>
+
+  <section id="medicines">
+    <div class="section-head">
+      <h2 id="listTitle">Common medicines</h2>
+      <p id="listCount"></p>
+    </div>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" hidden>
+      <h3>Not in our common list</h3>
+      <p>Press <b>Search</b> above and we will look it up in the official medicine database. You can also try the generic name — for example <b>paracetamol</b> or <b>amoxicillin</b>.</p>
+    </div>
+  </section>
+
+  <section id="safety" class="safety">
+    <div class="section-head">
+      <h2>5 rules for taking medicine safely</h2>
+    </div>
+    <div class="rules">
+      <div><b>01</b><h3>Check the expiry date</h3><p>Never take expired medicine, even if it looks fine.</p></div>
+      <div><b>02</b><h3>Finish antibiotic courses</h3><p>Stopping early can make the infection come back stronger.</p></div>
+      <div><b>03</b><h3>Watch for duplicates</h3><p>Two brands can contain the same ingredient — like Panadol and another paracetamol.</p></div>
+      <div><b>04</b><h3>Pregnancy &amp; children</h3><p>Always ask a doctor first. Not every medicine is safe for them.</p></div>
+      <div><b>05</b><h3>Allergy warning signs</h3><p>Rash, swelling or trouble breathing after a dose means hospital, immediately.</p></div>
+    </div>
+  </section>
+</main>
+
+<div id="drawer" class="drawer" hidden>
+  <div class="drawer-card">
+    <button id="drawerClose" class="close" aria-label="Close">✕</button>
+    <div id="drawerBody"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="logo light"><span class="logo-mark">✚</span>Medi<span>Scope</span></div>
+      <p>Every medicine, explained clearly. Simple guides for common medicines, plus official label information for everything else.</p>
+      <p class="muted-light">Dosage is different for every person — always confirm yours with a doctor or pharmacist.</p>
+    </div>
+    <button id="shareBtn" class="share">Share on WhatsApp</button>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
