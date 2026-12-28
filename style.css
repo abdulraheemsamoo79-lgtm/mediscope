@@ -271,3 +271,8 @@ background:linear-gradient(145deg,rgba(52,211,174,.34),rgba(14,124,111,.22));bor
 
 /* Clean layout — no extra clutter */
 .hero-grid{grid-template-columns:minmax(0,760px);justify-content:center;text-align:left}
+
+/* Variants list */
+.variants{margin:18px 0 4px;display:grid;gap:8px}
+.variant-row{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
+border-radius:12px;padding:11px 14px;font-size:14.5px;color:#eafff7}

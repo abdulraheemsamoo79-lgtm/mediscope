@@ -167,6 +167,362 @@ function priceFor(name){
   if(med && PRICES[med[0]]) return {name:med[0], price:PRICES[med[0]]};
   return null;
 }
+
+// All variants of each medicine with exact pack price (DRAP MRP / pharmacy, checked 28 Dec 2026)
+const VARIANTS = {
+ "Amoxil": [
+  "Amoxil Capsule 250 mg \u2014 100's \u00b7 Rs 1,129.16",
+  "Amoxil Capsule 250 mg \u2014 150's \u00b7 Rs 1,037.30",
+  "Amoxil Capsule 250 mg \u2014 20's \u00b7 Rs 225.83",
+  "Amoxil Capsule 500mg \u2014 100's \u00b7 Rs 1,995.43",
+  "Amoxil Capsule 500mg \u2014 20's \u00b7 Rs 407.66",
+  "Amoxil Forte Oral Suspension \u2014 60ml \u00b7 Rs 119.93",
+  "Amoxil Forte Oral Suspension \u2014 90ml \u00b7 Rs 202.67",
+  "Amoxil Oral Suspension \u2014 60ml \u00b7 Rs 91.43",
+  "Amoxil Oral Suspension \u2014 90ml \u00b7 Rs 136.66",
+  "Amoxilite 125mg Susp.USP Spec. Amoxicillin (as Trihydrate) USP \u2026. 125 mg/5 ml \u2014 60 ml Bottle \u00b7 Rs 91.49"
+ ],
+ "Augmentin": [
+  "Augmentin DS Suspension 312.5mg \u2014 75ml \u00b7 Rs 302.19",
+  "Augmentin DS Suspension 312.5mg \u2014 90ml \u00b7 Rs 625.38",
+  "Augmentin DS Suspension 312.5mg \u2014 60ml \u00b7 Rs 312.51",
+  "Augmentin suspension 156.25mg \u2014 60ml \u00b7 Rs 196.89",
+  "Augmentin suspension 156.25mg \u2014 75ml \u00b7 Rs 195.83",
+  "Augmentin suspension 156.25mg \u2014 90ml \u00b7 Rs 398.39",
+  "Augmentin Tablets 625mg \u2014 10's \u00b7 Rs 460.89",
+  "Augmentin Tablets 625mg \u2014 12's \u00b7 Rs 591.49",
+  "Augmentin Tablets 625mg \u2014 15's \u00b7 Rs 678.67",
+  "Augmentin Tablets 625mg \u2014 6's \u00b7 Rs 301.78"
+ ],
+ "Betnovate": [
+  "Betnovate cream \u2014 30g \u00b7 Rs 157.36",
+  "Betnovate cream \u2014 5g \u00b7 Rs 32.33",
+  "Betnovate lotion \u2014 20ml \u00b7 Rs 125.90",
+  "Betnovate lotion \u2014 60ml \u00b7 Rs 359.90",
+  "Betnovate ointment \u2014 30g \u00b7 Rs 157.36",
+  "Betnovate ointment \u2014 5g \u00b7 Rs 32.33"
+ ],
+ "Brufen": [
+  "BRUFEN DS SUSPENSION \u2014 120ML \u00b7 Rs 135.06",
+  "BRUFEN DS SUSPENSION \u2014 60ML \u00b7 Rs 71.83",
+  "BRUFEN DS SUSPENSION \u2014 90ML \u00b7 Rs 123.91",
+  "Brufen I.V.400mg/4ml Injection \u2014 4mlx1's \u00b7 Rs 194.15",
+  "Brufen I.V.400mg/4ml Injection \u2014 4mlx10's \u00b7 Rs 1,863.80",
+  "BRUFEN RETARD TABLET 800MG \u2014 2 X 12's \u00b7 Rs 254.14",
+  "BRUFEN SUSPENSION \u2014 120ML \u00b7 Rs 135.50",
+  "BRUFEN SUSPENSION \u2014 90ML \u00b7 Rs 81.37",
+  "BRUFEN TABLETS 200MG \u2014 10X10S \u00b7 Rs 459.48",
+  "BRUFEN TABLETS 200MG \u2014 50X10S (For Export Purpose only) \u00b7 Rs 1,333.25"
+ ],
+ "Buscopan": [
+  "Buscopan Injection \u2014 30x1 ml \u00b7 Rs 320.88"
+ ],
+ "Canesten": [
+  "Canesten 1 Vaginal 0.5g Tablet \u2014 1 x 1's \u00b7 Rs 188.80",
+  "Canesten 1 Vaginal Cream 5 g vaginal cream \u2014 1 x 5g \u00b7 Rs 164.38",
+  "Canesten 6 Vaginal 0.1g Tablet \u2014 1 x 6's \u00b7 Rs 216.24",
+  "Canesten Clotrimazole Cream 1 g cream \u2014 1 x 10g \u00b7 Rs 106.12",
+  "Canesten Clotrimazole Cream 1 g cream \u2014 1 x 20g \u00b7 Rs 195.08"
+ ],
+ "Ciproxin": [
+  "Ciproxin 250 mg tab \u2014 10's \u00b7 Rs 432.93",
+  "Ciproxin 250/5ml Dry Powder Suspension \u2014 60ml \u00b7 Rs 330.46",
+  "Ciproxin 250/5ml Dry Powder Suspension \u2014 90ml \u00b7 Rs 495.68",
+  "Ciproxin 500 mg tab \u2014 10's \u00b7 Rs 761.97",
+  "Ciproxin Infusion 0.2gm \u2014 1 x 100 ml \u00b7 Rs 1,243.01"
+ ],
+ "Deltacortril": [
+  "Deltacortril \u2014 100's \u00b7 Rs 477.58",
+  "Deltacortril Tablets \u2014 100's \u00b7 Rs 350.14",
+  "Deltacortril Tablets \u2014 1000's \u00b7 Rs 3,501.41"
+ ],
+ "Disprin": [
+  "DISPRIN CV tablet \u2014 30'S \u00b7 Rs 85.05",
+  "DISPRIN TABLET \u2014 100'S \u00b7 Rs 334.13",
+  "DISPRIN TABLET \u2014 600'S \u00b7 Rs 2,005.44"
+ ],
+ "Doxycycline": [
+  "Doxycycline 100 mg capsule \u2014 1's \u00b7 Rs 10.49",
+  "Doxycycline 100 mg capsule \u2014 100's \u00b7 Rs 1,007.18",
+  "Doxycycline 100mg Capsule \u2014 10x10's \u00b7 Rs 390.00",
+  "Doxycycline 100mg Capsule \u2014 8x10's \u00b7 Rs 312.00",
+  "Doxycycline capsule \u2014 10\u00d710's \u00b7 Rs 390.00",
+  "Doxycycline capsule \u2014 10x8's \u00b7 Rs 312.00",
+  "DOXYCYCLINE CAPSULE \u2014 100's \u00b7 Rs 649.26",
+  "Doxycycline Capsule 100mg \u2014 8x10's \u00b7 Rs 614.04",
+  "Doxycycline Capsule 100mg \u2014 10x10's \u00b7 Rs 767.55",
+  "Doxycycline Capsules (Doxycycline Hyclate) 100mg \u2014 10 x 10s \u00b7 Rs 565.07"
+ ],
+ "Duphalac": [
+  "DUPHALAC SYRUP 100ml Duphalac \u2014 120ML \u00b7 Rs 331.83",
+  "DUPHALAC SYRUP 100ml Duphalac \u2014 240ML \u00b7 Rs 626.55"
+ ],
+ "Fefol": [
+  "Fefol Spansule Capsule \u2014 30's \u00b7 Rs 148.47",
+  "Fefol Spansule Capsule \u2014 56's \u00b7 Rs 264.28"
+ ],
+ "Flagyl": [
+  "Flagyl Infusion \u2014 100ml \u00b7 Rs 217.15",
+  "Flagyl Plus Suspension Benzoyl \u2014 60ml Bottle \u00b7 Rs 83.95",
+  "Flagyl Plus Suspension Benzoyl \u2014 90ml Bottle \u00b7 Rs 124.74",
+  "Flagyl Plus Tablets \u2014 15's \u00b7 Rs 158.30",
+  "Flagyl Suspension \u2014 120ml Bottle \u00b7 Rs 162.67",
+  "Flagyl Suspension \u2014 60ml Bottle \u00b7 Rs 82.81",
+  "Flagyl Suspension \u2014 90ml Bottle \u00b7 Rs 124.20",
+  "Flagyl Tablet \u2014 20x10 \u00b7 Rs 999.45",
+  "Flagyl Tablet \u2014 300's \u00b7 Rs 1,080.73",
+  "Flagyl Tablets \u2014 20 x 10 \u00b7 Rs 534.80"
+ ],
+ "Glucophage": [
+  "Glucophage Tablets \u2014 5x10's \u00b7 Rs 221.45",
+  "Glucophage Tablets \u2014 5x10's \u00b7 Rs 409.97",
+  "Glucophage Tablets \u2014 5x10's \u00b7 Rs 130.42",
+  "Glucophage Tablets \u2014 3x10's \u00b7 Rs 213.09",
+  "Glucophage XR Tablets \u2014 30's \u00b7 Rs 568.63",
+  "Glucophage XR Tablets \u2014 50's \u00b7 Rs 697.86",
+  "Glucophage XR Tablets \u2014 30's \u00b7 Rs 312.69",
+  "Glucophage XR Tablets \u2014 50's \u00b7 Rs 418.15",
+  "Glucophage XR Tablets \u2014 30's \u00b7 Rs 430.82"
+ ],
+ "Imodium": [
+  "Imodium Capsules 2mg \u2014 6x10's \u00b7 Rs 397.83"
+ ],
+ "Klaricid": [
+  "KLARICID 250MG TABLETS \u2014 10's \u00b7 Rs 740.65",
+  "KLARICID 500MG TABLETS \u2014 10's \u00b7 Rs 1,339.39",
+  "KLARICID 500MG TABLETS \u2014 2 X 7's \u00b7 Rs 1,875.26",
+  "KLARICID DS - GRANULES When mixed as directed, \u2014 60ML \u00b7 Rs 1,082.20",
+  "KLARICID GRANULES When mixed as directed, \u2014 30ML \u00b7 Rs 325.47",
+  "KLARICID GRANULES When mixed as directed, \u2014 60ML \u00b7 Rs 649.63",
+  "KLARICID I.V. \u2014 1 X 0.5 GM VIAL \u00b7 Rs 520.77",
+  "KLARICID XL TABLETS \u2014 2 X 7's \u00b7 Rs 1,722.43",
+  "KLARICID XL TABLETS \u2014 5's \u00b7 Rs 668.55"
+ ],
+ "Lantus": [
+  "Lantus SoloStar Solution for Injection \u2014 5x3ml \u00b7 Rs 9,342.30",
+  "Lantus Solution For Injection \u2014 1x10ml vial \u00b7 Rs 6,369.74"
+ ],
+ "Lasix": [
+  "Lasix Injection \u2014 50x2 mL \u00b7 Rs 702.48",
+  "Lasix Tablet \u2014 2x50 \u00b7 Rs 283.16",
+  "Lasix Tablet \u2014 2x50 \u00b7 Rs 458.20"
+ ],
+ "Leflox": [
+  "Leflox IV Infusion 500mg/100ml \u2014 1 x 100 ml \u00b7 Rs 1,377.68",
+  "Leflox IV Infusion 750mg/150ml \u2014 1 x 150 ml \u00b7 Rs 541.23",
+  "Leflox Tablets 250mg \u2014 1 x 10's \u00b7 Rs 640.77",
+  "Leflox Tablets 250mg \u2014 2 x 10's \u00b7 Rs 1,255.91",
+  "Leflox Tablets 250mg \u2014 5 x 10's \u00b7 Rs 3,075.71",
+  "Leflox Tablets 500mg \u2014 1 x 10's \u00b7 Rs 669.17",
+  "Leflox Tablets 500mg \u2014 2 x 10's \u00b7 Rs 1,311.57",
+  "Leflox Tablets 500mg \u2014 5 x 10's \u00b7 Rs 3,212.01",
+  "Leflox Tablets 750mg \u2014 1 x 10's \u00b7 Rs 1,032.68"
+ ],
+ "Lipitor": [
+  "Lipitor Tablets \u2014 10's \u00b7 Rs 426.93",
+  "Lipitor Tablets \u2014 10's \u00b7 Rs 670.89",
+  "Lipitor Tablets \u2014 10's \u00b7 Rs 914.85"
+ ],
+ "Losar": [
+  "LOSAR PLUS TABLET \u2014 10'S \u00b7 Rs 299.65",
+  "LOSAR PLUS TABLET \u2014 20'S \u00b7 Rs 599.30",
+  "LOSAR-K TABLET 50MG \u2014 20'S \u00b7 Rs 1,686.52",
+  "Losartec Tablets \u2014 20's \u00b7 Rs 571.84"
+ ],
+ "Maxolon": [
+  "Maxolon 10mg tablets \u2014 100's \u00b7 Rs 267.40",
+  "Maxolon 10mg tablets \u2014 200's \u00b7 Rs 504.34",
+  "Maxolon Injection \u2014 10's \u00b7 Rs 413.07"
+ ],
+ "Norvasc": [
+  "Norvasc Tablet 10mg \u2014 20's \u00b7 Rs 757.86",
+  "Norvasc Tablet 10mg \u2014 30's \u00b7 Rs 1,136.81",
+  "Norvasc Tablet 5mg \u2014 20's \u00b7 Rs 387.47",
+  "Norvasc Tablet 5mg \u2014 30's \u00b7 Rs 581.20"
+ ],
+ "Panadol": [
+  "Children's Panadol Liquid \u2014 60ml \u00b7 Rs 77.63",
+  "Children's Panadol Drops \u2014 20ml \u00b7 Rs 68.09",
+  "Panadol Extend Tablets \u2014 20's \u00b7 Rs 160.57",
+  "Panadol Forte Suspension \u2014 60ml \u00b7 Rs 94.97",
+  "Panadol Forte Suspension \u2014 90ml \u00b7 Rs 142.45",
+  "Panadol Junior Suspension \u2014 120ml \u00b7 Rs 113.82",
+  "Panadol Junior Suspension \u2014 60ml \u00b7 Rs 66.01",
+  "Panadol Tablets \u2014 200's \u00b7 Rs 762.93",
+  "Panadol Extra \u2014 100 tablets \u00b7 Rs 700 (pharmacy)",
+  "Panadol CF \u2014 100 tablets \u00b7 Rs 600 (pharmacy)"
+ ],
+ "Plavix": [
+  "Plavix Tablets \u2014 10's \u00b7 Rs 711.92",
+  "Plavix Tablets \u2014 4's \u00b7 Rs 284.77",
+  "Plavix Tablets \u2014 28's \u00b7 Rs 1,465.70"
+ ],
+ "Risek": [
+  "Risek Capsules 20mg \u2014 2 x 7's \u00b7 Rs 991.14",
+  "Risek Capsules 20mg \u2014 20x7's \u00b7 Rs 8,956.90",
+  "Risek Capsules 20mg \u2014 3x7's \u00b7 Rs 1,399.50",
+  "Risek Capsules 20mg \u2014 4x7's \u00b7 Rs 1,828.70",
+  "Risek Capsules 20mg \u2014 5x7's \u00b7 Rs 2,332.49",
+  "Risek Capsules 40mg \u2014 2 x 7's \u00b7 Rs 1,658.47",
+  "Risek Capsules 40mg \u2014 20x7's \u00b7 Rs 14,987.63",
+  "Risek Capsules 40mg \u2014 3x7's \u00b7 Rs 2,341.81",
+  "Risek Capsules 40mg \u2014 4x7's \u00b7 Rs 3,059.84",
+  "Risek Insta Sachet 20mg + 1680mg \u2014 10's \u00b7 Rs 244.09"
+ ],
+ "Softin": [
+  "Softin Syrup \u2014 60ml \u00b7 Rs 90.84",
+  "Softin Tablets 10mg \u2014 1x10's \u00b7 Rs 109.69",
+  "Softin Tablets 10mg \u2014 3x10's \u00b7 Rs 315.89"
+ ],
+ "Thyroxine": [
+  "Thyroxine Tablet (50 mcg) \u2014 10 x 10's \u00b7 Rs 233.05",
+  "Thyroxine tablets Thyroxine sodium 50mcg \u2014 100's \u00b7 Rs 267.40"
+ ],
+ "Ventolin": [
+  "Ventolin Evohaler \u2014 200 doses \u00b7 Rs 413.07",
+  "Ventolin Injection \u2014 5's \u00b7 Rs 195.69",
+  "Ventolin respirator solution \u2014 20ml \u00b7 Rs 72.29"
+ ],
+ "Vitamin D3": [
+  "Vitamin D3 5mg/ml Injection Oral/IM \u2014 1's \u00b7 Rs 110.00"
+ ],
+ "Zithromax": [
+  "Zithromax Capsules \u2014 6's \u00b7 Rs 367.59",
+  "Zithromax Tablets \u2014 6's \u00b7 Rs 532.01",
+  "Zithromax Powder Oral Suspension \u2014 1's \u00b7 Rs 444.97",
+  "Zithromax Tablets \u2014 6's \u00b7 Rs 272.52"
+ ],
+ "Voltral": [
+  "Voltral 50mg Tablet \u2014 20 Tablets \u00b7 Rs 285.27",
+  "Voltral 100mg SR Tablet \u2014 30 Tablets \u00b7 Rs 837.39"
+ ],
+ "Ponstan": [
+  "Ponstan Forte Tablet 200s \u2014 200 Tablets \u00b7 Rs 1,460",
+  "Ponstan Flash 250mg Tablet 100s \u2014 100 Tablets \u00b7 Rs 651",
+  "Ponstan 250mg Tablet \u2014 600 Tablets \u00b7 Rs 2,694"
+ ],
+ "Velosef": [
+  "Velosef 500mg Injection \u2014 1 Vial \u00b7 Rs 356.2",
+  "Velosef 250mg Injection \u2014 1 Vial \u00b7 Rs 257.17",
+  "Velosef 250mg 90ml Suspension \u2014 90 ml \u00b7 Rs 613.7",
+  "Velosef 125mg 90ml Suspension \u2014 90 ml \u00b7 Rs 410.93",
+  "Velosef 500mg Capsule \u2014 12 Capsules \u00b7 Rs 709.61",
+  "Velosef 250mg Capsule \u2014 12 Capsules \u00b7 Rs 361.25"
+ ],
+ "Nexum": [
+  "Nexum 40mg IV Injection \u2014 1 Vial \u00b7 Rs 650",
+  "Nexum 40mg Capsule \u2014 14 Capsules \u00b7 Rs 644",
+  "Nexum 20mg Capsule \u2014 14 Capsules \u00b7 Rs 395"
+ ],
+ "Famotidine": [
+  "Famotidine \u2014 60 ml \u00b7 Rs 175",
+  "Famotidine \u2014 10 Tablets \u00b7 Rs 285",
+  "Famotidine \u2014 60 ml \u00b7 Rs 149",
+  "Famotidine \u2014 20 Tablets \u00b7 Rs 292",
+  "Famotidine \u2014 10 Tablets \u00b7 Rs 445",
+  "Famotidine \u2014 10 Tablets \u00b7 Rs 145"
+ ],
+ "Motilium": [
+  "Motilium V Tablet 100s \u2014 100 Tablets \u00b7 Rs 1,199",
+  "Motilium Tablet 60s \u2014 60 Tablets \u00b7 Rs 599",
+  "Motilium 120ml Suspension \u2014 120 ml \u00b7 Rs 199"
+ ],
+ "Entamizole": [
+  "Entamizole Suspension 90ml \u2014 90 ml \u00b7 Rs 150",
+  "Entamizole DS Tablet \u2014 15 Tablets \u00b7 Rs 280",
+  "Entamizole Tablet \u2014 30 Tablets \u00b7 Rs 300"
+ ],
+ "Rigix": [
+  "Rigix \u2014 30 tablets (10mg) \u00b7 Rs 450",
+  "Rigix Syrup \u2014 120ml \u00b7 Rs 220",
+  "Rigix Drops \u2014 15ml \u00b7 Rs 150",
+  "Rigix Eye Drops \u2014 Rs 397"
+ ],
+ "Fexet": [
+  "Fexet D Tablet 10s \u2014 10 Tablets \u00b7 Rs 300",
+  "20 \u2014 20 Tablets \u00b7 Rs 400",
+  "Fexet 120mg Tablet \u2014 20 Tablets \u00b7 Rs 640"
+ ],
+ "Montika": [
+  "Montika 4mg Tablet \u2014 14 Tablets \u00b7 Rs 310",
+  "Montika 4mg Satch \u2014 14 Tablets \u00b7 Rs 450",
+  "Montika 10mg Tablet \u2014 14 Tablets \u00b7 Rs 535"
+ ],
+ "Seretide": [
+  "Seretide Diskus 50/100mcg \u2014 1 Piece \u00b7 Rs 1,829.9"
+ ],
+ "Tenormin": [
+  "Tenormin 50mg Tablet (21S) New \u2014 21 Tablets \u00b7 Rs 458",
+  "Tenormin 25mg Tablet (21S) New \u2014 21 Tablets \u00b7 Rs 236.5"
+ ],
+ "Amaryl": [
+  "Amaryl Msr 2/500mg Tablet \u2014 30 Tablets \u00b7 Rs 1,170",
+  "Amaryl Msr 1/500mg Tablet \u2014 30 Tablets \u00b7 Rs 650",
+  "Amaryl 4mg Tablet \u2014 30 Tablets \u00b7 Rs 1,590",
+  "Amaryl 3mg Tablet (30 S) \u2014 30 Tablets \u00b7 Rs 1,145",
+  "Amaryl 2mg Tablet \u2014 30 Tablets \u00b7 Rs 760",
+  "Amaryl 1mg Tablet \u2014 30 Tablets \u00b7 Rs 400"
+ ],
+ "Methycobal": [
+  "Methycobal Injection (Imported) 10s \u2014 10 Vials \u00b7 Rs 8,950",
+  "Methycobal Injection \u2014 10 Vials \u00b7 Rs 1,920"
+ ],
+ "Tobradex": [
+  "Tobradex Ointment \u2014 1 Piece \u00b7 Rs 1,500",
+  "Tobradex Eye Drop 5ml \u2014 5 ml \u00b7 Rs 1,500"
+ ],
+ "Gravinate": [
+  "Gravinate Tablet \u2014 100 Tablets \u00b7 Rs 350",
+  "Gravinate Liq 60ml \u2014 60 ml \u00b7 Rs 113",
+  "Gravinate Injection \u2014 25 Vials \u00b7 Rs 750"
+ ],
+ "Arinac": [
+  "Arinac \u2014 strip of 10 tablets (200/30mg) \u00b7 Rs 80",
+  "Arinac Forte \u2014 strip of 10 tablets (400/60mg) \u00b7 Rs 150",
+  "Arinac Forte \u2014 pack of 100 tablets \u00b7 Rs 1,500",
+  "Arinac Syrup \u2014 120ml \u00b7 Rs 180"
+ ],
+ "Avil": [
+  "Avil \u2014 30 tablets (25mg) \u00b7 Rs 90 (pharmacy)"
+ ],
+ "ORS": [
+  "Osmolar ORS \u2014 20 sachets \u00b7 Rs 408.36 (pharmacy)"
+ ],
+ "CaC-1000 Plus": [
+  "CaC-1000 Plus \u2014 10 tablets \u00b7 Rs 357",
+  "CaC-1000 Plus \u2014 20 tablets \u00b7 Rs 656"
+ ],
+ "Surbex-Z": [
+  "Surbex-Z \u2014 30 tablets \u00b7 Rs 510",
+  "Surbex-Z \u2014 60 tablets \u00b7 Rs 880"
+ ],
+ "Septrin": [
+  "Septrin DS \u2014 strip of 10 tablets (160/800mg) \u00b7 Rs 93"
+ ],
+ "Januvia": [
+  "Januvia \u2014 28 tablets (100mg) \u00b7 Rs 3,099.88"
+ ],
+ "Otrivin": [
+  "Otrivin 0.1% Drops \u2014 10ml \u00b7 Rs 162.80",
+  "Otrivin Paediatric 0.05% Drops \u2014 10ml \u00b7 Rs 145.20"
+ ],
+ "Fucidin": [
+  "Fucidin Cream 2% \u2014 15g \u00b7 Rs 387.20"
+ ],
+ "Polyfax": [
+  "Polyfax Skin Ointment \u2014 20g \u00b7 Rs 223.57",
+  "Polyfax Eye Ointment \u2014 6g \u00b7 Rs 148"
+ ]
+};
+
+function variantsBox(name){
+  const p = priceFor(name); const key = p ? p.name : name;
+  const list = VARIANTS[key];
+  if(!list || !list.length) return "";
+  return `<div class="variants"><div class="kv-label">All variants of ${esc(key)} (${list.length})</div>`+
+    list.map(v=>`<div class="variant-row">${esc(v)}</div>`).join("")+`</div>`;
+}
+
 function priceBox(name){
   const p = priceFor(name);
   if(p) return `<div class="pricebox"><span class="price-label">Exact price in Pakistan — ${esc(p.name)}</span><span class="price-val">${esc(p.price)}</span><span class="price-note">Exact listed price for this pack, checked 28 Dec 2026. A different strength or pack size has a different price; no pharmacy may charge above the MRP printed on the pack.</span></div>`;
@@ -221,7 +577,7 @@ function openMed(i){
     </div>
     <div class="tags"><span class="tag">${esc(m[2])}</span>
     <span class="tag ${m[6]?'rx':'otc'}">${m[6]?'Take only on medical advice':'Usually available without prescription'}</span></div>
-    ${priceBox(m[0])}
+    ${priceBox(m[0])}${variantsBox(m[0])}
     <div class="kv"><b>What it is used for</b>${esc(m[3])}</div>
     <div class="kv"><b>Common brand names</b>${esc(m[4])}</div>
     <div class="kv"><b>Important warnings</b>${esc(m[5])}</div>
@@ -283,11 +639,11 @@ async function onlineSearch(raw){
     }catch(e){ /* try next */ }
   }
   if (!results){
-    box.innerHTML = priceBox(raw) + `<div class="online-card"><h3>No official label found</h3>
+    box.innerHTML = priceBox(raw) + variantsBox(raw) + `<div class="online-card"><h3>No official label found</h3>
       <p>We could not find an official label for “${esc(raw)}”. Try the generic name — for example <b>paracetamol</b> for Panadol, or <b>amoxicillin</b> for Augmentin. Some local brands are not in this database; check the common medicines list below or ask a pharmacist.</p></div>`;
     return;
   }
-  box.innerHTML = priceBox(raw) + results.map(r => {
+  box.innerHTML = priceBox(raw) + variantsBox(raw) + results.map(r => {
     const o = r.openfda || {};
     const brand = (o.brand_name||[])[0] || raw;
     const generic = (o.generic_name||[])[0] || "";
