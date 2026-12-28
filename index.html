@@ -26,7 +26,7 @@
       <p class="sub">Type any medicine name and instantly see what it is used for, its generic name, common brands, side effects and important warnings.</p>
       <form id="searchForm" class="searchbox" autocomplete="off">
         <span class="search-icon">⌕</span>
-        <input id="searchInput" type="search" placeholder="Search a medicine… e.g. Panadol, Augmentin, Brufen" aria-label="Search a medicine">
+        <input id="searchInput" type="search" placeholder="Search a medicine…" aria-label="Search a medicine">
         <button type="submit">Search</button>
       </form>
       <div class="quick">
@@ -141,7 +141,7 @@
 <script src="script.js"></script>
 
 <script type="importmap">
-{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -266,7 +266,7 @@ try {
   ground.rotation.x=-Math.PI/2; ground.position.y=-2.85; ground.receiveShadow=true; scene.add(ground);
 
   let tx=0, ty=0, drag=false, px=0, py=0;
-  stage.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY;stage.setPointerCapture(e.pointerId)});
+  stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;drag=true;px=e.clientX;py=e.clientY;try{stage.setPointerCapture(e.pointerId)}catch(_){}});
   stage.addEventListener('pointermove',e=>{
     const r=stage.getBoundingClientRect();
     if(drag){ ty+=(e.clientX-px)*.008; tx+=(e.clientY-py)*.006; tx=Math.max(-.65,Math.min(.65,tx)); px=e.clientX;py=e.clientY; }
@@ -275,57 +275,18 @@ try {
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>stage.addEventListener(ev,()=>drag=false));
 
 
-  // ---- 3D Explainer: tap anything, it explains itself ----
-  const EXPLAIN = {
-    capsule:{icon:'💊',title:'Capsule — medicine inside a shell',med:null,
-      text:'A capsule is a soft shell with medicine powder or liquid sealed inside. In your stomach the shell melts and releases the medicine, which is why capsules work smoothly and have no bitter taste.',
-      facts:['Swallow it whole with a full glass of water','Do not open, crush or chew it unless a doctor says so','The two colours are only for identification — both halves are the same shell']},
-    bottle:{icon:'🍶',title:'Bottle & label — read before you take',med:null,
-      text:'The label is the most important part of any medicine. It tells you the brand name, the real ingredient (generic name), the strength and the expiry date. Two different brands can hide the same ingredient.',
-      facts:['Always check the expiry date before taking a dose','Generic name = the real medicine inside, e.g. Panadol = Paracetamol','Keep the bottle closed, dry and away from children']},
-    tablet:{icon:'⚪',title:'Tablet — pressed medicine powder',med:null,
-      text:'A tablet is medicine powder pressed into a hard disc. The line across some tablets is a score line — it only means the tablet can be split if your doctor tells you to take half.',
-      facts:['Take with water, sitting or standing — not lying down','Split only on the score line, and only if advised','Store in its strip until the moment you take it']},
-    blister:{icon:'▦',title:'Blister pack — the foil strip',med:null,
-      text:'Each bubble in the foil strip seals one tablet away from air and moisture, keeping it fresh until you pop it out. The expiry date is printed on the strip itself.',
-      facts:['Check the expiry printed on the foil, not just the box','Pop a tablet out only when you are about to take it','If the foil is torn or the tablet changed colour, do not take it']},
-    panadol:{icon:'💊',title:'Panadol — Paracetamol',med:'Panadol',
-      text:'Panadol lowers fever and relieves headache and body pain. It is generally gentle on the stomach, but taking more than the limit can seriously damage the liver.',
-      facts:['Never take two paracetamol brands at the same time','Stay within the daily limit on the pack','Safe for most people when used as directed']},
-    augmentin:{icon:'🦠',title:'Augmentin — Antibiotic',med:'Augmentin',
-      text:'Augmentin fights bacterial infections — throat, chest, ear, teeth and urine infections. It does nothing against viruses like the common cold or flu.',
-      facts:['Always finish the full course, even if you feel better','Take it after food to avoid stomach upset','Tell your doctor if you are allergic to penicillin']},
-    losar:{icon:'❤️',title:'Losar — Losartan, for blood pressure',med:'Losar',
-      text:'Losar relaxes the blood vessels so blood flows with less pressure. It protects the heart and kidneys, but only works if taken every day as prescribed.',
-      facts:['Take it at the same time every day','Do not stop suddenly without asking your doctor','Avoid in pregnancy — tell your doctor if pregnant']}
-  };
+  // 3D side of the explainer (panel logic lives in script.js so it works even if WebGL fails)
   const FOCUS = {capsule:-.15,bottle:-.55,tablet:.35,blister:.1,panadol:-.15,augmentin:.3,losar:.45};
   const TARGETS = {capsule:heroCap,bottle:bottle,tablet:tab1,blister:slab,panadol:heroCap,augmentin:cap2,losar:cap3};
   let selected=null;
-  const expIcon=document.getElementById('expIcon'),expTitle=document.getElementById('expTitle'),
-        expText=document.getElementById('expText'),expFacts=document.getElementById('expFacts'),
-        expBtn=document.getElementById('expBtn'),explainer=document.getElementById('explainer');
-  function selectExplain(k){
-    const d=EXPLAIN[k]; if(!d) return;
-    selected=k;
-    document.querySelectorAll('[data-explain]').forEach(b=>b.classList.toggle('active',b.dataset.explain===k));
-    explainer.classList.remove('pop'); void explainer.offsetWidth; explainer.classList.add('pop');
-    expIcon.textContent=d.icon; expTitle.textContent=d.title; expText.textContent=d.text;
-    expFacts.innerHTML=d.facts.map(f=>'<li>'+f+'</li>').join('');
-    if(d.med){ expBtn.hidden=false; expBtn.textContent='See full '+d.med+' details →'; expBtn.onclick=()=>{
-      const i=MEDS.findIndex(m=>m.name.toLowerCase().startsWith(d.med.toLowerCase()));
-      if(i>=0) openMed(i);
-    }; } else expBtn.hidden=true;
-    if(FOCUS[k]!==undefined) ty=FOCUS[k];
-  }
-  document.querySelectorAll('[data-explain]').forEach(b=>
-    b.addEventListener('click',e=>{e.stopPropagation();selectExplain(b.dataset.explain);}));
+  window.__onExplain = k=>{ selected=k; if(FOCUS[k]!==undefined) ty=FOCUS[k]; };
 
   // Tap (not drag) on a 3D object selects it
   const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
   let downX=0,downY=0;
   stage.addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY;});
   stage.addEventListener('pointerup',e=>{
+    if(e.target.closest('button')) return;
     if(Math.hypot(e.clientX-downX,e.clientY-downY)>7) return;
     const r=stage.getBoundingClientRect();
     ptr.x=((e.clientX-r.left)/r.width)*2-1; ptr.y=-((e.clientY-r.top)/r.height)*2+1;
@@ -334,7 +295,7 @@ try {
     for(const hit of hits){
       let o=hit.object;
       while(o && !o.userData.key) o=o.parent;
-      if(o){ selectExplain(o.userData.key); break; }
+      if(o){ window.selectExplain && window.selectExplain(o.userData.key); break; }
     }
   });
 

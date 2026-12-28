@@ -237,3 +237,48 @@ document.getElementById("shareBtn").onclick = () => {
   const text = "MediScope — every medicine, explained clearly: " + location.href;
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
 };
+
+
+// ---- 3D Explainer panel: tap anything, it explains itself ----
+// ---- 3D Explainer: tap anything, it explains itself ----
+const EXPLAIN = {
+  capsule:{icon:'💊',title:'Capsule — medicine inside a shell',med:null,
+    text:'A capsule is a soft shell with medicine powder or liquid sealed inside. In your stomach the shell melts and releases the medicine, which is why capsules work smoothly and have no bitter taste.',
+    facts:['Swallow it whole with a full glass of water','Do not open, crush or chew it unless a doctor says so','The two colours are only for identification — both halves are the same shell']},
+  bottle:{icon:'🍶',title:'Bottle & label — read before you take',med:null,
+    text:'The label is the most important part of any medicine. It tells you the brand name, the real ingredient (generic name), the strength and the expiry date. Two different brands can hide the same ingredient.',
+    facts:['Always check the expiry date before taking a dose','Generic name = the real medicine inside, e.g. Panadol = Paracetamol','Keep the bottle closed, dry and away from children']},
+  tablet:{icon:'⚪',title:'Tablet — pressed medicine powder',med:null,
+    text:'A tablet is medicine powder pressed into a hard disc. The line across some tablets is a score line — it only means the tablet can be split if your doctor tells you to take half.',
+    facts:['Take with water, sitting or standing — not lying down','Split only on the score line, and only if advised','Store in its strip until the moment you take it']},
+  blister:{icon:'▦',title:'Blister pack — the foil strip',med:null,
+    text:'Each bubble in the foil strip seals one tablet away from air and moisture, keeping it fresh until you pop it out. The expiry date is printed on the strip itself.',
+    facts:['Check the expiry printed on the foil, not just the box','Pop a tablet out only when you are about to take it','If the foil is torn or the tablet changed colour, do not take it']},
+  panadol:{icon:'💊',title:'Panadol — Paracetamol',med:'Panadol',
+    text:'Panadol lowers fever and relieves headache and body pain. It is generally gentle on the stomach, but taking more than the limit can seriously damage the liver.',
+    facts:['Never take two paracetamol brands at the same time','Stay within the daily limit on the pack','Safe for most people when used as directed']},
+  augmentin:{icon:'🦠',title:'Augmentin — Antibiotic',med:'Augmentin',
+    text:'Augmentin fights bacterial infections — throat, chest, ear, teeth and urine infections. It does nothing against viruses like the common cold or flu.',
+    facts:['Always finish the full course, even if you feel better','Take it after food to avoid stomach upset','Tell your doctor if you are allergic to penicillin']},
+  losar:{icon:'❤️',title:'Losar — Losartan, for blood pressure',med:'Losar',
+    text:'Losar relaxes the blood vessels so blood flows with less pressure. It protects the heart and kidneys, but only works if taken every day as prescribed.',
+    facts:['Take it at the same time every day','Do not stop suddenly without asking your doctor','Avoid in pregnancy — tell your doctor if pregnant']}
+};
+const expIcon=document.getElementById('expIcon'),expTitle=document.getElementById('expTitle'),
+      expText=document.getElementById('expText'),expFacts=document.getElementById('expFacts'),
+      expBtn=document.getElementById('expBtn'),explainer=document.getElementById('explainer');
+window.selectExplain = function selectExplain(k){
+  const d=EXPLAIN[k]; if(!d) return;
+  if(window.__onExplain) window.__onExplain(k);
+  document.querySelectorAll('[data-explain]').forEach(b=>b.classList.toggle('active',b.dataset.explain===k));
+  explainer.classList.remove('pop'); void explainer.offsetWidth; explainer.classList.add('pop');
+  expIcon.textContent=d.icon; expTitle.textContent=d.title; expText.textContent=d.text;
+  expFacts.innerHTML=d.facts.map(f=>'<li>'+f+'</li>').join('');
+  if(d.med){ expBtn.hidden=false; expBtn.textContent='See full '+d.med+' details →'; expBtn.onclick=()=>{
+    const i=MEDS.findIndex(m=>m[0].toLowerCase().startsWith(d.med.toLowerCase()));
+    if(i>=0) openMed(i);
+  }; } else expBtn.hidden=true;
+}
+document.querySelectorAll('[data-explain]').forEach(b=>
+  b.addEventListener('click',e=>{e.stopPropagation();selectExplain(b.dataset.explain);}));
+
