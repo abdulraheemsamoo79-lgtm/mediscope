@@ -93,7 +93,7 @@ const grid = document.getElementById("grid");
 const catsEl = document.getElementById("cats");
 const emptyEl = document.getElementById("empty");
 const listCount = document.getElementById("listCount");
-document.getElementById("statCount").textContent = MEDS.length;
+const statCount=document.getElementById("statCount"); if(statCount) statCount.textContent=MEDS.length;
 let activeCat = "All";
 let query = "";
 
@@ -311,7 +311,7 @@ async function onlineSearch(raw){
   }).join("") + `<p class="source">Source: official U.S. FDA medicine labels (openFDA). This information helps you understand a medicine — your treatment and dose must be decided by a doctor.</p>`;
 }
 
-document.getElementById("shareBtn").onclick = () => {
+const shareBtn=document.getElementById("shareBtn"); if(shareBtn) shareBtn.onclick = () => {
   const text = "MediScope — every medicine, explained clearly: " + location.href;
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
 };

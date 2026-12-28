@@ -268,3 +268,6 @@ box-shadow:0 18px 38px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.16)}
 background:linear-gradient(145deg,rgba(52,211,174,.34),rgba(14,124,111,.22));border:1px solid rgba(52,211,174,.4)}
 .hp-row b{display:block;color:#fff;font-size:16.5px}
 .hp-row small{color:rgba(255,255,255,.72);font-size:13px}
+
+/* Clean layout — no extra clutter */
+.hero-grid{grid-template-columns:minmax(0,760px);justify-content:center;text-align:left}
