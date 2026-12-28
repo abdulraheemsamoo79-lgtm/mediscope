@@ -46,27 +46,7 @@
     </div>
     <div class="stage3d" id="stage3d" aria-label="Interactive 3D medicine scene. Drag to rotate.">
       <canvas id="scene3d"></canvas>
-      <button class="chip3d chip-a" data-explain="panadol">💊 Panadol<small>Tap to learn</small></button>
-      <button class="chip3d chip-b" data-explain="augmentin">🦠 Augmentin<small>Tap to learn</small></button>
-      <button class="chip3d chip-c" data-explain="losar">❤️ Losar<small>Tap to learn</small></button>
-      <div class="drag-hint">⟲ Drag to rotate · Tap anything in 3D to learn</div>
-    </div>
-    <div class="exp-wrap">
-      <div class="exp-tabs" role="tablist" aria-label="3D explainer topics">
-        <button data-explain="capsule">💊 Capsule</button>
-        <button data-explain="bottle">🍶 Bottle &amp; label</button>
-        <button data-explain="tablet">⚪ Tablet</button>
-        <button data-explain="blister">▦ Blister pack</button>
-      </div>
-      <div class="explainer" id="explainer">
-        <div class="exp-icon" id="expIcon">👆</div>
-        <div class="exp-body">
-          <h3 id="expTitle">Tap anything in the 3D scene</h3>
-          <p id="expText">Tap the capsule, the bottle, a tablet or the pack behind them — or tap Panadol, Augmentin or Losar — and MediScope will explain what it is, what it does and how to use it safely.</p>
-          <ul id="expFacts"></ul>
-          <button id="expBtn" class="exp-btn" hidden>See full medicine details →</button>
-        </div>
-      </div>
+      <div class="drag-hint">⟲ Drag to rotate</div>
     </div>
   </div>
 </section>
@@ -152,7 +132,7 @@ const canvas = document.getElementById('scene3d');
 const stage = document.getElementById('stage3d');
 try {
   const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true});
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -193,12 +173,12 @@ try {
     g.add(a,b); return g;
   }
   const heroCap = capsule(0x12b981, 0xf8fafc, .78, 1.5);
-  heroCap.userData.key='capsule'; heroCap.rotation.z = -.75; heroCap.position.set(.2,.55,0); world.add(heroCap);
+  heroCap.rotation.z = -.75; heroCap.position.set(.2,.55,0); world.add(heroCap);
 
   const cap2 = capsule(0x8b5cf6, 0xfbbf24, .5, .95);
-  cap2.userData.key='augmentin'; cap2.rotation.set(.6,.4,1.05); cap2.position.set(-2.55,1.75,-1.1); world.add(cap2);
+  cap2.rotation.set(.6,.4,1.05); cap2.position.set(-2.55,1.75,-1.1); world.add(cap2);
   const cap3 = capsule(0x0ea5e9, 0xf472b6, .44, .8);
-  cap3.userData.key='losar'; cap3.rotation.set(-.5,.8,-1.2); cap3.position.set(2.35,-1.2,-.7); world.add(cap3);
+  cap3.rotation.set(-.5,.8,-1.2); cap3.position.set(2.35,-1.2,-.7); world.add(cap3);
 
   // Glass medicine bottle with label + cap + pills inside
   const bottle = new THREE.Group();
@@ -230,12 +210,12 @@ try {
     pill.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);
     bottle.add(pill);
   }
-  bottle.userData.key='bottle'; bottle.position.set(2.1,1.05,-1.5); bottle.rotation.z=.1; world.add(bottle);
+  bottle.position.set(2.1,1.05,-1.5); bottle.rotation.z=.1; world.add(bottle);
 
   // Round scored tablets
   function tablet(x,y,z,rx,rz,color=0xffffff){
     const t=new THREE.Mesh(new THREE.CylinderGeometry(.62,.62,.2,48), gloss(color,.32));
-    t.userData.key='tablet'; t.position.set(x,y,z); t.rotation.set(rx,0,rz); t.castShadow=true; const groove=new THREE.Mesh(new THREE.BoxGeometry(1.05,.03,.09),new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:.6})); groove.position.y=.105; t.add(groove); world.add(t); return t;
+    t.position.set(x,y,z); t.rotation.set(rx,0,rz); t.castShadow=true; const groove=new THREE.Mesh(new THREE.BoxGeometry(1.05,.03,.09),new THREE.MeshStandardMaterial({color:0xd8d2c4,roughness:.6})); groove.position.y=.105; t.add(groove); world.add(t); return t;
   }
   const tab1=tablet(-2.7,-1.55,.4,1.15,.4);
   const tab2=tablet(-1.35,-2.15,-.5,1.35,-.5,0xfde68a);
@@ -244,18 +224,18 @@ try {
   // Glossy blister-pack slab behind
   const slab=new THREE.Mesh(new RoundedBoxGeometry(6.6,4.4,.28,6,.22),
     new THREE.MeshPhysicalMaterial({color:0x0b2e2a,roughness:.18,clearcoat:1,clearcoatRoughness:.15,envMapIntensity:1.1}));
-  slab.userData.key='blister'; slab.position.set(0,0,-2.6); slab.rotation.set(-.06,.14,0); slab.receiveShadow=true; world.add(slab);
+  slab.position.set(0,0,-2.6); slab.rotation.set(-.06,.14,0); slab.receiveShadow=true; world.add(slab);
 
   // Blister bubbles pressed into the pack
   for(let r=0;r<3;r++) for(let c=0;c<5;c++){
     const bub=new THREE.Mesh(new THREE.SphereGeometry(.34,24,16),
       new THREE.MeshPhysicalMaterial({color:0x9fe8d2,roughness:.08,transmission:.55,thickness:.5,transparent:true,opacity:.85,clearcoat:1}));
     bub.scale.z=.42; bub.position.set(-2.45+c*1.22,1.25-r*1.25,-2.38);
-    bub.userData.key='blister'; world.add(bub);
+    world.add(bub);
   }
 
   // Floating particles (depth)
-  const pGeo=new THREE.BufferGeometry(); const N=260; const pos=new Float32Array(N*3);
+  const pGeo=new THREE.BufferGeometry(); const N=90; const pos=new Float32Array(N*3);
   for(let i=0;i<N;i++){ pos[i*3]=(Math.random()-.5)*13; pos[i*3+1]=(Math.random()-.5)*8; pos[i*3+2]=-3+Math.random()*4; }
   pGeo.setAttribute('position', new THREE.BufferAttribute(pos,3));
   const particles=new THREE.Points(pGeo,new THREE.PointsMaterial({color:0x7ff0d4,size:.045,transparent:true,opacity:.75}));
@@ -275,29 +255,6 @@ try {
   ['pointerup','pointercancel','pointerleave'].forEach(ev=>stage.addEventListener(ev,()=>drag=false));
 
 
-  // 3D side of the explainer (panel logic lives in script.js so it works even if WebGL fails)
-  const FOCUS = {capsule:-.15,bottle:-.55,tablet:.35,blister:.1,panadol:-.15,augmentin:.3,losar:.45};
-  const TARGETS = {capsule:heroCap,bottle:bottle,tablet:tab1,blister:slab,panadol:heroCap,augmentin:cap2,losar:cap3};
-  let selected=null;
-  window.__onExplain = k=>{ selected=k; if(FOCUS[k]!==undefined) ty=FOCUS[k]; };
-
-  // Tap (not drag) on a 3D object selects it
-  const ray=new THREE.Raycaster(), ptr=new THREE.Vector2();
-  let downX=0,downY=0;
-  stage.addEventListener('pointerdown',e=>{downX=e.clientX;downY=e.clientY;});
-  stage.addEventListener('pointerup',e=>{
-    if(e.target.closest('button')) return;
-    if(Math.hypot(e.clientX-downX,e.clientY-downY)>7) return;
-    const r=stage.getBoundingClientRect();
-    ptr.x=((e.clientX-r.left)/r.width)*2-1; ptr.y=-((e.clientY-r.top)/r.height)*2+1;
-    ray.setFromCamera(ptr,camera);
-    const hits=ray.intersectObjects(world.children,true);
-    for(const hit of hits){
-      let o=hit.object;
-      while(o && !o.userData.key) o=o.parent;
-      if(o){ window.selectExplain && window.selectExplain(o.userData.key); break; }
-    }
-  });
 
   function resize(){
     const w=stage.clientWidth,h=stage.clientHeight;
@@ -306,8 +263,11 @@ try {
   new ResizeObserver(resize).observe(stage); resize();
 
   const clock=new THREE.Clock();
+  let stageVisible=true;
+  new IntersectionObserver(en=>{stageVisible=en[0].isIntersecting;},{threshold:.05}).observe(stage);
   (function animate(){
     requestAnimationFrame(animate);
+    if(!stageVisible) return;
     const t=clock.getElapsedTime();
     world.rotation.y += ((ty + Math.sin(t*.32)*.14) - world.rotation.y)*.055;
     world.rotation.x += ((tx + Math.cos(t*.26)*.05) - world.rotation.x)*.055;
@@ -317,8 +277,6 @@ try {
     bottle.position.y=1.05+Math.sin(t*.7+2.2)*.1; bottle.rotation.y=Math.sin(t*.45)*.35;
     tab1.rotation.y=t*.5; tab2.rotation.y=-t*.4; tab3.rotation.y=t*.33;
     particles.rotation.y=t*.02;
-    for(const k in TARGETS){ const o=TARGETS[k]; const want=(k===selected)?1.13:1;
-      const cur=o.scale.x+(want-o.scale.x)*.08; o.scale.setScalar(cur); }
     renderer.render(scene,camera);
   })();
 } catch(e) {

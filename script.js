@@ -97,6 +97,82 @@ document.getElementById("statCount").textContent = MEDS.length;
 let activeCat = "All";
 let query = "";
 
+
+// Approximate Pakistan prices (PKR) for a common strip/pack — actual price varies
+// by strength, pack size and pharmacy. Always check the MRP printed on the pack.
+const PRICES = {
+ "Panadol":"Rs 35–60 per strip of 10 (500mg)",
+ "Brufen":"Rs 60–120 per strip (200–400mg)",
+ "Disprin":"Rs 40–80 per strip of 10",
+ "Voltral":"Rs 150–350 per strip/pack",
+ "Ponstan":"Rs 80–180 per strip",
+ "Augmentin":"Rs 300–600 per pack of 6–12 (625mg)",
+ "Amoxil":"Rs 150–350 per pack",
+ "Velosef":"Rs 250–600 per pack",
+ "Ciproxin":"Rs 300–700 per pack",
+ "Flagyl":"Rs 55–120 per strip of 10 (400mg)",
+ "Zithromax":"Rs 350–800 per pack",
+ "Klaricid":"Rs 400–900 per pack",
+ "Leflox":"Rs 300–700 per pack",
+ "Doxycycline":"Rs 100–250 per strip",
+ "Septrin":"Rs 80–200 per strip",
+ "Risek":"Rs 200–500 per pack of 7–14 (20mg)",
+ "Nexum":"Rs 400–900 per pack of 14",
+ "Famotidine":"Rs 60–150 per strip",
+ "Motilium":"Rs 100–250 per strip",
+ "Maxolon":"Rs 60–150 per strip",
+ "Imodium":"Rs 100–250 per strip",
+ "ORS":"Rs 30–80 per sachet",
+ "Duphalac":"Rs 250–450 per bottle",
+ "Buscopan":"Rs 150–350 per strip",
+ "Entamizole":"Rs 100–250 per strip",
+ "Rigix":"Rs 100–220 per strip of 10",
+ "Softin":"Rs 100–250 per strip",
+ "Fexet":"Rs 250–550 per pack",
+ "Avil":"Rs 50–120 per strip",
+ "Arinac":"Rs 80–180 per strip",
+ "Otrivin":"Rs 120–250 per bottle",
+ "Montika":"Rs 300–700 per pack",
+ "Ventolin":"Rs 350–700 per inhaler",
+ "Seretide":"Rs 1,500–3,500 per inhaler",
+ "Losar":"Rs 250–600 per pack",
+ "Norvasc":"Rs 300–700 per pack",
+ "Tenormin":"Rs 100–300 per pack",
+ "Lasix":"Rs 60–150 per strip",
+ "Plavix":"Rs 500–1,200 per pack",
+ "Lipitor":"Rs 400–1,000 per pack",
+ "Glucophage":"Rs 100–250 per pack of 50 (500mg)",
+ "Amaryl":"Rs 250–600 per pack",
+ "Januvia":"Rs 1,500–3,000 per pack",
+ "Lantus":"Rs 1,800–3,500 per pen/vial",
+ "Thyroxine":"Rs 100–300 per pack",
+ "Deltacortril":"Rs 80–200 per strip",
+ "CaC-1000 Plus":"Rs 400–700 per pack of 10",
+ "Surbex-Z":"Rs 350–700 per pack",
+ "Fefol":"Rs 150–350 per pack",
+ "Vitamin D3":"Rs 300–800 per pack/injection",
+ "Methycobal":"Rs 180–450 per strip",
+ "Betnovate":"Rs 120–300 per tube",
+ "Fucidin":"Rs 250–550 per tube",
+ "Canesten":"Rs 200–450 per tube/pack",
+ "Polyfax":"Rs 150–350 per tube",
+ "Tobradex":"Rs 350–700 per bottle",
+ "Gravinate":"Rs 60–150 per strip"
+};
+function priceFor(name){
+  if(!name) return null;
+  const n = String(name).trim().toLowerCase();
+  for(const k in PRICES) if(n === k.toLowerCase() || n.startsWith(k.toLowerCase())) return {name:k, price:PRICES[k]};
+  const med = MEDS.find(m => m[1].toLowerCase().includes(n) || n.includes(m[1].toLowerCase().split(" ")[0]));
+  if(med && PRICES[med[0]]) return {name:med[0], price:PRICES[med[0]]};
+  return null;
+}
+function priceBox(name){
+  const p = priceFor(name);
+  if(p) return `<div class="pricebox"><span class="price-label">Approx. price in Pakistan — ${esc(p.name)}</span><span class="price-val">${esc(p.price)}</span><span class="price-note">Price changes with strength, pack size and pharmacy. The MRP printed on the pack is the maximum price.</span></div>`;
+  return `<div class="pricebox"><span class="price-label">Price in Pakistan</span><span class="price-val">Ask your pharmacy</span><span class="price-note">We do not have a verified price for this one yet. The MRP printed on the pack is the maximum price a pharmacy may charge.</span></div>`;
+}
+
 const categories = ["All", ...new Set(MEDS.map(m => m[2]))];
 catsEl.innerHTML = categories.map(c =>
   `<button data-cat="${c}" class="${c===activeCat?'active':''}">${c}</button>`).join("");
@@ -127,6 +203,7 @@ function render(){
       <p>${esc(m[3])}</p>
       <div class="tags"><span class="tag">${esc(m[2])}</span>
       <span class="tag ${m[6]?'rx':'otc'}">${m[6]?'Prescription advised':'Usually no prescription'}</span></div>
+      ${PRICES[m[0]]?`<div class="card-price">💰 ${esc(PRICES[m[0]])}</div>`:""}
       <div class="more">View details →</div>
     </article>`;
   }).join("");
@@ -144,6 +221,7 @@ function openMed(i){
     </div>
     <div class="tags"><span class="tag">${esc(m[2])}</span>
     <span class="tag ${m[6]?'rx':'otc'}">${m[6]?'Take only on medical advice':'Usually available without prescription'}</span></div>
+    ${priceBox(m[0])}
     <div class="kv"><b>What it is used for</b>${esc(m[3])}</div>
     <div class="kv"><b>Common brand names</b>${esc(m[4])}</div>
     <div class="kv"><b>Important warnings</b>${esc(m[5])}</div>
@@ -205,11 +283,11 @@ async function onlineSearch(raw){
     }catch(e){ /* try next */ }
   }
   if (!results){
-    box.innerHTML = `<div class="online-card"><h3>No official label found</h3>
+    box.innerHTML = priceBox(raw) + `<div class="online-card"><h3>No official label found</h3>
       <p>We could not find an official label for “${esc(raw)}”. Try the generic name — for example <b>paracetamol</b> for Panadol, or <b>amoxicillin</b> for Augmentin. Some local brands are not in this database; check the common medicines list below or ask a pharmacist.</p></div>`;
     return;
   }
-  box.innerHTML = results.map(r => {
+  box.innerHTML = priceBox(raw) + results.map(r => {
     const o = r.openfda || {};
     const brand = (o.brand_name||[])[0] || raw;
     const generic = (o.generic_name||[])[0] || "";
@@ -237,48 +315,4 @@ document.getElementById("shareBtn").onclick = () => {
   const text = "MediScope — every medicine, explained clearly: " + location.href;
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
 };
-
-
-// ---- 3D Explainer panel: tap anything, it explains itself ----
-// ---- 3D Explainer: tap anything, it explains itself ----
-const EXPLAIN = {
-  capsule:{icon:'💊',title:'Capsule — medicine inside a shell',med:null,
-    text:'A capsule is a soft shell with medicine powder or liquid sealed inside. In your stomach the shell melts and releases the medicine, which is why capsules work smoothly and have no bitter taste.',
-    facts:['Swallow it whole with a full glass of water','Do not open, crush or chew it unless a doctor says so','The two colours are only for identification — both halves are the same shell']},
-  bottle:{icon:'🍶',title:'Bottle & label — read before you take',med:null,
-    text:'The label is the most important part of any medicine. It tells you the brand name, the real ingredient (generic name), the strength and the expiry date. Two different brands can hide the same ingredient.',
-    facts:['Always check the expiry date before taking a dose','Generic name = the real medicine inside, e.g. Panadol = Paracetamol','Keep the bottle closed, dry and away from children']},
-  tablet:{icon:'⚪',title:'Tablet — pressed medicine powder',med:null,
-    text:'A tablet is medicine powder pressed into a hard disc. The line across some tablets is a score line — it only means the tablet can be split if your doctor tells you to take half.',
-    facts:['Take with water, sitting or standing — not lying down','Split only on the score line, and only if advised','Store in its strip until the moment you take it']},
-  blister:{icon:'▦',title:'Blister pack — the foil strip',med:null,
-    text:'Each bubble in the foil strip seals one tablet away from air and moisture, keeping it fresh until you pop it out. The expiry date is printed on the strip itself.',
-    facts:['Check the expiry printed on the foil, not just the box','Pop a tablet out only when you are about to take it','If the foil is torn or the tablet changed colour, do not take it']},
-  panadol:{icon:'💊',title:'Panadol — Paracetamol',med:'Panadol',
-    text:'Panadol lowers fever and relieves headache and body pain. It is generally gentle on the stomach, but taking more than the limit can seriously damage the liver.',
-    facts:['Never take two paracetamol brands at the same time','Stay within the daily limit on the pack','Safe for most people when used as directed']},
-  augmentin:{icon:'🦠',title:'Augmentin — Antibiotic',med:'Augmentin',
-    text:'Augmentin fights bacterial infections — throat, chest, ear, teeth and urine infections. It does nothing against viruses like the common cold or flu.',
-    facts:['Always finish the full course, even if you feel better','Take it after food to avoid stomach upset','Tell your doctor if you are allergic to penicillin']},
-  losar:{icon:'❤️',title:'Losar — Losartan, for blood pressure',med:'Losar',
-    text:'Losar relaxes the blood vessels so blood flows with less pressure. It protects the heart and kidneys, but only works if taken every day as prescribed.',
-    facts:['Take it at the same time every day','Do not stop suddenly without asking your doctor','Avoid in pregnancy — tell your doctor if pregnant']}
-};
-const expIcon=document.getElementById('expIcon'),expTitle=document.getElementById('expTitle'),
-      expText=document.getElementById('expText'),expFacts=document.getElementById('expFacts'),
-      expBtn=document.getElementById('expBtn'),explainer=document.getElementById('explainer');
-window.selectExplain = function selectExplain(k){
-  const d=EXPLAIN[k]; if(!d) return;
-  if(window.__onExplain) window.__onExplain(k);
-  document.querySelectorAll('[data-explain]').forEach(b=>b.classList.toggle('active',b.dataset.explain===k));
-  explainer.classList.remove('pop'); void explainer.offsetWidth; explainer.classList.add('pop');
-  expIcon.textContent=d.icon; expTitle.textContent=d.title; expText.textContent=d.text;
-  expFacts.innerHTML=d.facts.map(f=>'<li>'+f+'</li>').join('');
-  if(d.med){ expBtn.hidden=false; expBtn.textContent='See full '+d.med+' details →'; expBtn.onclick=()=>{
-    const i=MEDS.findIndex(m=>m[0].toLowerCase().startsWith(d.med.toLowerCase()));
-    if(i>=0) openMed(i);
-  }; } else expBtn.hidden=true;
-}
-document.querySelectorAll('[data-explain]').forEach(b=>
-  b.addEventListener('click',e=>{e.stopPropagation();selectExplain(b.dataset.explain);}));
 
