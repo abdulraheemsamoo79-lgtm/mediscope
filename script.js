@@ -89,6 +89,7 @@ const ALIAS = {
   methycobal:"cyanocobalamin", leflox:"levofloxacin"
 };
 
+let showAll = false;
 const grid = document.getElementById("grid");
 const catsEl = document.getElementById("cats");
 const emptyEl = document.getElementById("empty");
@@ -562,9 +563,10 @@ function render(){
     (activeCat === "All" || m[2] === activeCat) &&
     (!q || (m[0]+" "+m[1]+" "+m[2]+" "+m[3]+" "+m[4]).toLowerCase().includes(q))
   );
-  listCount.textContent = list.length ? list.length + (list.length===1 ? " medicine" : " medicines") : "";
+  const shown = (showAll || q || activeCat!=="All") ? list : list.slice(0,12);
+  listCount.textContent = list.length ? (shown.length < list.length ? "Showing " + shown.length + " of " + list.length + " medicines" : list.length + (list.length===1 ? " medicine" : " medicines")) : "";
   emptyEl.hidden = list.length > 0;
-  grid.innerHTML = list.map(m => `<details class="card" style="--c:${CAT_COLORS[m[2]]||'#3b7dd8'}">
+  grid.innerHTML = shown.map(m => `<details class="card" style="--c:${CAT_COLORS[m[2]]||'#3b7dd8'}">
     <summary><i></i><span><b>${esc(m[0])}</b><small>${esc(m[1])} · ${esc(m[2])}</small><span class="price card-price">${esc(PRICES[m[0]]||"")}</span></span><em>+</em></summary>
     <div class="body">${pack3d(m)}
       ${priceBox(m[0])}${variantsBox(m[0])}
@@ -573,7 +575,9 @@ function render(){
       <h2>Warning</h2><p class="warn">${esc(m[5])}</p>
       <h2>Prescription</h2><p>${m[6] ? "Take only on medical advice." : "Usually available without prescription."} Dosage depends on age, weight and the illness — always confirm yours with a doctor or pharmacist.</p>
       <button class="bigbtn" onclick="onlineSearch('${esc(m[1])}')">Read the official medicine label</button>
-    </div></details>`).join("");
+    </div></details>`).join("") + (shown.length < list.length ? `<button class="bigbtn" id="showAllBtn">Show all ${list.length} medicines</button>` : "");
+  const sab = document.getElementById("showAllBtn");
+  if (sab) sab.onclick = () => { showAll = true; render(); };
 }
 render();
 
