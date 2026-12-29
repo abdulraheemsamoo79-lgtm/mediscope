@@ -600,9 +600,7 @@ function openMed(i){
     <button class="bigbtn" onclick="onlineSearch('${esc(m[1])}');document.getElementById('drawer').hidden=true">Read the official medicine label</button>`;
   drawer.hidden = false;
 }
-grid.addEventListener("click", e => {
-  const c = e.target.closest(".card"); if (c) openMed(+c.dataset.i);
-});
+/* cards ab expandable rows hain; purana drawer click handler hata diya (data-i nahi raha) */
 document.getElementById("drawerClose").onclick = () => drawer.hidden = true;
 drawer.addEventListener("click", e => { if (e.target === drawer) drawer.hidden = true; });
 
@@ -633,7 +631,6 @@ async function onlineSearch(raw){
   section.hidden = false;
   title.textContent = "Full information — " + raw;
   box.innerHTML = `<div class="loading">Searching the official medicine database…</div>`;
-  section.scrollIntoView({behavior:"smooth", block:"start"});
 
   const key = raw.trim().toLowerCase();
   const term = ALIAS[key] || raw.trim();
@@ -658,6 +655,10 @@ async function onlineSearch(raw){
       <p>We could not find an official label for “${esc(raw)}”. Try the generic name — for example <b>paracetamol</b> for Panadol, or <b>amoxicillin</b> for Augmentin. Some local brands are not in this database; check the common medicines list below or ask a pharmacist.</p></div>`;
     return;
   }
+  const storeRe = /walmart|walgreens|cvs|target|rite aid|kroger|costco|amazon|dollar/i;
+  results = results.slice().sort((a,b) =>
+    (storeRe.test(((a.openfda||{}).manufacturer_name||[])[0]||"") ? 1 : 0) -
+    (storeRe.test(((b.openfda||{}).manufacturer_name||[])[0]||"") ? 1 : 0));
   box.innerHTML = priceBox(raw) + variantsBox(raw) + results.map(r => {
     const o = r.openfda || {};
     const brand = (o.brand_name||[])[0] || raw;
@@ -694,7 +695,14 @@ let DB = null, dbLoading = null, dbShown = 30, dbMatches = [], dbQuery = "";
 const DB_COLORS = ["#d9534f","#3b7dd8","#e0a100","#7c5cd6","#0e9f8a","#d64570","#2f9e44","#b5651d"];
 function loadDB(){
   if (DB) return Promise.resolve(DB);
-  if (!dbLoading) dbLoading = fetch("meds-db.json").then(r => r.json()).then(j => { DB = j; return j; });
+  if (window.MEDS_DB){ DB = window.MEDS_DB; return Promise.resolve(DB); }
+  if (!dbLoading) dbLoading = new Promise((resolve, reject) => {
+    const sc = document.createElement("script");
+    sc.src = "meds-db.js";
+    sc.onload = () => { if (window.MEDS_DB){ DB = window.MEDS_DB; resolve(DB); } else { dbLoading = null; reject(new Error("db empty")); } };
+    sc.onerror = () => { dbLoading = null; reject(new Error("db load failed")); };
+    document.head.appendChild(sc);
+  });
   return dbLoading;
 }
 function fmtRs(n){
