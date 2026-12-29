@@ -543,6 +543,19 @@ catsEl.addEventListener("click", e => {
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
 const CAT_COLORS={"Pain & Fever":"#d9534f","Antibiotic":"#3b7dd8","Stomach":"#e0a100","Allergy & Cold":"#7c5cd6","Breathing & Asthma":"#0e9f8a","Blood Pressure & Heart":"#d64570","Diabetes":"#2f9e44","Hormones":"#b5651d","Vitamins":"#e8590c","Skin":"#c2255c","Eye & Ear":"#1971c2","Nausea & Dizziness":"#6741d9"};
+
+function pack3d(m){
+  const c = CAT_COLORS[m[2]] || '#3b7dd8';
+  const form = /Inhaler/.test(m[1]) ? 'INHALER' : /Cream|Ointment/.test(m[1]) ? 'CREAM' : /Drops|Spray/.test(m[1]) ? 'DROPS' : /Syrup|Suspension/.test(m[1]) ? 'SYRUP' : /Capsule/.test(m[1]) ? 'CAPSULES' : 'TABLETS';
+  return `<div class="pack-scene" aria-hidden="true"><div class="pack3d" style="--c:${c}">
+    <div class="pack-front"><div class="pack-band">${form}</div><div class="pack-name">${esc(m[0])}</div>
+    <div class="pack-generic">${esc(m[1])}</div><div class="pack-cat">${esc(m[2])}</div>
+    <div class="pack-cross">+</div></div>
+    <div class="pack-side"><span>${esc(m[0])}</span></div>
+    <div class="pack-top"></div>
+  </div><div class="pack-shadow"></div></div>`;
+}
+
 function render(){
   const q = query.trim().toLowerCase();
   const list = MEDS.filter(m =>
@@ -553,7 +566,7 @@ function render(){
   emptyEl.hidden = list.length > 0;
   grid.innerHTML = list.map(m => `<details class="card" style="--c:${CAT_COLORS[m[2]]||'#3b7dd8'}">
     <summary><i></i><span><b>${esc(m[0])}</b><small>${esc(m[1])} · ${esc(m[2])}</small><span class="price card-price">${esc(PRICES[m[0]]||"")}</span></span><em>+</em></summary>
-    <div class="body">
+    <div class="body">${pack3d(m)}
       ${priceBox(m[0])}${variantsBox(m[0])}
       <h2>Used for</h2><p>${esc(m[3])}</p>
       <h2>Common brand names</h2><p>${esc(m[4])}</p>
