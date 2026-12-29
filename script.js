@@ -754,6 +754,7 @@ function renderDB(){
   if (more) more.onclick = () => { dbShown += 30; renderDB(); };
 }
 async function dbSearch(raw){
+  if (raw.trim() === dbQuery && dbMatches.length) return;
   dbQuery = raw.trim();
   dbShown = 30;
   if (dbQuery.length < 3){ dbMatches = []; renderDB(); return; }
@@ -816,6 +817,7 @@ async function showSuggest(){
   suggestBox.querySelectorAll(".sug-item").forEach(b => b.onclick = () => pickMedicine(b.dataset.name));
 }
 async function pickMedicine(name){
+  clearTimeout(dbTimer); clearTimeout(sugTimer);
   suggestBox.hidden = true;
   input.value = name; query = name; render();
   input.blur();
