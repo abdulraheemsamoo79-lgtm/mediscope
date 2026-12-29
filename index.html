@@ -1,91 +1,32 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MediScope — Every Medicine, Explained</title>
-<meta name="description" content="Search any medicine and see what it does, its generic name, side effects, warnings and official label information — in simple English.">
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MediScope — Look up a medicine before you take it</title>
+<meta name="description" content="Uses, exact price in Pakistan, every variant, side effects and warnings in simple English.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header class="nav wrap">
-  <div class="logo"><svg class="logo-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgHead" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e7c6f"/><stop offset="1" stop-color="#123a6d"/></linearGradient></defs><circle cx="28" cy="28" r="20" fill="none" stroke="url(#lgHead)" stroke-width="7"/><line x1="43" y1="43" x2="57" y2="57" stroke="#0e7c6f" stroke-width="8" stroke-linecap="round"/><polyline points="15,29 23,29 27,20 32,37 36,29 42,29" fill="none" stroke="#12a18c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Medi<span>Scope</span></div>
-  <nav>
-    <a href="#medicines">Medicines</a>
-    <a href="#categories">Categories</a>
-    <a href="#safety">Safety</a>
-  </nav>
-</header>
-
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <div class="pills" aria-hidden="true"><i style="--p:#ff8a75"></i><i style="--p:#ffcf4d"></i><i style="--p:#5fd0a5"></i></div><h1>Look up a medicine<br><em>before you take it</em></h1>
-      <p class="sub">Uses, exact price, every variant, side effects and warnings in simple English.</p>
-      <form id="searchForm" class="searchbox" autocomplete="off">
-        <span class="search-icon">⌕</span>
-        <input id="searchInput" type="search" placeholder="Search a medicine…" aria-label="Search a medicine">
-        <button type="submit">Search</button>
-      </form>
-    </div>
-  </div>
+</head><body><main>
+<header>MediScope</header>
+<div class="hero"><div class="pills"><i style="--p:#ff8a75"></i><i style="--p:#ffcf4d"></i><i style="--p:#5fd0a5"></i></div><h1>Look up a medicine before you take it</h1><p>Uses, exact price, every variant, side effects and warnings in simple English.</p></div>
+<form id="searchForm" autocomplete="off">
+<label for="searchInput">Medicine or problem</label>
+<input id="searchInput" type="search" placeholder="Panadol, allergy, stomach">
+</form>
+<div id="cats" class="chips"></div>
+<p id="listCount"></p>
+<section id="onlineSection" hidden>
+  <h2 id="onlineTitle" class="online-h">Full information</h2>
+  <div id="onlineResults"></div>
 </section>
-
-<div class="wrap">
-  <div class="warnbar">
-    <b>Important:</b> MediScope is for information only — it is not medical advice. Never start, stop or change a medicine without asking a doctor or pharmacist. In an emergency, go to your nearest hospital.
-  </div>
-</div>
-
-<main class="wrap">
-  <section id="onlineSection" hidden>
-    <div class="section-head">
-      <h2 id="onlineTitle">Full information</h2>
-      <p>From the official medicine label. Tap any section to read it in detail.</p>
-    </div>
-    <div id="onlineResults"></div>
-  </section>
-
-  <section id="categories">
-    <div class="section-head">
-      <h2>Browse by category</h2>
-      <p>Find medicines by what they treat.</p>
-    </div>
-    <div id="cats" class="cats"></div>
-  </section>
-
-  <section id="medicines">
-    <div class="section-head">
-      <h2 id="listTitle">Common medicines</h2>
-      <p id="listCount"></p>
-    </div>
-    <div id="grid" class="grid"></div>
-    <div id="empty" class="empty" hidden>
-      <h3>Not in our common list</h3>
-      <p>Press <b>Search</b> above and we will look it up in the official medicine database. You can also try the generic name — for example <b>paracetamol</b> or <b>amoxicillin</b>.</p>
-    </div>
-  </section>
+<div id="grid"></div>
+<div id="empty" hidden><p>No medicine found in our list. Press Enter to search the official medicine database, or check the spelling on the pack.</p></div>
+<footer class="warn">MediScope is not medical advice. Ask a doctor or pharmacist before starting, stopping or changing a medicine. In an emergency, go to your nearest hospital.</footer>
 </main>
-
 <div id="drawer" class="drawer" hidden>
   <div class="drawer-card">
     <button id="drawerClose" class="close" aria-label="Close">✕</button>
     <div id="drawerBody"></div>
   </div>
 </div>
-
-<footer>
-  <div class="wrap foot">
-    <div>
-      <div class="logo light"><svg class="logo-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lgFoot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e7c6f"/><stop offset="1" stop-color="#123a6d"/></linearGradient></defs><circle cx="28" cy="28" r="20" fill="none" stroke="url(#lgFoot)" stroke-width="7"/><line x1="43" y1="43" x2="57" y2="57" stroke="#0e7c6f" stroke-width="8" stroke-linecap="round"/><polyline points="15,29 23,29 27,20 32,37 36,29 42,29" fill="none" stroke="#12a18c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>Medi<span>Scope</span></div>
-      <p>Every medicine, explained clearly. Simple guides for common medicines, plus official label information for everything else.</p>
-      <p class="muted-light">Dosage is different for every person — always confirm yours with a doctor or pharmacist.</p>
-    </div>
-  </div>
-</footer>
-
 <script src="script.js"></script>
-
-</body>
-</html>
+</body></html>

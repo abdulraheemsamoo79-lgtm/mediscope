@@ -530,8 +530,9 @@ function priceBox(name){
 }
 
 const categories = ["All", ...new Set(MEDS.map(m => m[2]))];
-catsEl.innerHTML = categories.map(c =>
-  `<button data-cat="${c}" class="${c===activeCat?'active':''}">${c}</button>`).join("");
+const CHIP_COLORS=["#cfd9ee","#ffc4ba","#bcd6ff","#ffe08a","#c8ecd9","#e3d4ff","#ffd9ec"];
+catsEl.innerHTML = categories.map((c,i) =>
+  `<button data-cat="${c}" style="--p:${CHIP_COLORS[i%CHIP_COLORS.length]}" class="${c===activeCat?'active':''}">${c}</button>`).join("");
 catsEl.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   activeCat = b.dataset.cat;
@@ -541,28 +542,25 @@ catsEl.addEventListener("click", e => {
 
 function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 
+const CAT_COLORS={"Pain & Fever":"#d9534f","Antibiotic":"#3b7dd8","Stomach":"#e0a100","Allergy & Cold":"#7c5cd6","Breathing & Asthma":"#0e9f8a","Blood Pressure & Heart":"#d64570","Diabetes":"#2f9e44","Hormones":"#b5651d","Vitamins":"#e8590c","Skin":"#c2255c","Eye & Ear":"#1971c2","Nausea & Dizziness":"#6741d9"};
 function render(){
   const q = query.trim().toLowerCase();
   const list = MEDS.filter(m =>
     (activeCat === "All" || m[2] === activeCat) &&
-    (!q || (m[0]+" "+m[1]+" "+m[3]+" "+m[4]).toLowerCase().includes(q))
+    (!q || (m[0]+" "+m[1]+" "+m[2]+" "+m[3]+" "+m[4]).toLowerCase().includes(q))
   );
-  listCount.textContent = list.length + " medicines" + (activeCat!=="All" ? " in " + activeCat : " — tap any card for full details");
+  listCount.textContent = list.length ? list.length + (list.length===1 ? " medicine" : " medicines") : "";
   emptyEl.hidden = list.length > 0;
-  grid.innerHTML = list.map(m => {
-    const i = MEDS.indexOf(m);
-    return `<article class="card" data-i="${i}" tabindex="0">
-      <div class="card-top">
-        <div class="avatar">${esc(m[0][0])}</div>
-        <div><h3>${esc(m[0])}</h3><div class="generic">${esc(m[1])}</div></div>
-      </div>
-      <p>${esc(m[3])}</p>
-      <div class="tags"><span class="tag">${esc(m[2])}</span>
-      <span class="tag ${m[6]?'rx':'otc'}">${m[6]?'Prescription advised':'Usually no prescription'}</span></div>
-      ${PRICES[m[0]]?`<div class="card-price">💰 ${esc(PRICES[m[0]])}</div>`:""}
-      <div class="more">View details →</div>
-    </article>`;
-  }).join("");
+  grid.innerHTML = list.map(m => `<details class="card" style="--c:${CAT_COLORS[m[2]]||'#3b7dd8'}">
+    <summary><i></i><span><b>${esc(m[0])}</b><small>${esc(m[1])} · ${esc(m[2])}</small><span class="price card-price">${esc(PRICES[m[0]]||"")}</span></span><em>+</em></summary>
+    <div class="body">
+      ${priceBox(m[0])}${variantsBox(m[0])}
+      <h2>Used for</h2><p>${esc(m[3])}</p>
+      <h2>Common brand names</h2><p>${esc(m[4])}</p>
+      <h2>Warning</h2><p class="warn">${esc(m[5])}</p>
+      <h2>Prescription</h2><p>${m[6] ? "Take only on medical advice." : "Usually available without prescription."} Dosage depends on age, weight and the illness — always confirm yours with a doctor or pharmacist.</p>
+      <button class="bigbtn" onclick="onlineSearch('${esc(m[1])}')">Read the official medicine label</button>
+    </div></details>`).join("");
 }
 render();
 
