@@ -276,3 +276,44 @@ background:linear-gradient(145deg,rgba(52,211,174,.34),rgba(14,124,111,.22));bor
 .variants{margin:18px 0 4px;display:grid;gap:8px}
 .variant-row{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);
 border-radius:12px;padding:11px 14px;font-size:14.5px;color:#eafff7}
+
+/* === New look from his preview (29 Dec): light blue, blue hero, pastel cards === */
+body{background:#eaf1fb!important;color:#1d2a44!important}
+.nav .logo{color:#1d2a44}.nav .logo span{color:#2f6fd6}
+.hero{background:#2f6fd6!important;border-radius:22px;margin:14px auto;max-width:1180px;width:calc(100% - 28px);
+box-shadow:0 24px 50px rgba(47,111,214,.32);animation:rise .6s ease-out}
+.hero h1{font-family:Georgia,'Times New Roman',serif;color:#fff!important;font-weight:700}
+.hero h1 em{color:#ffe08a!important;background:none!important;-webkit-text-fill-color:#ffe08a}
+.hero .sub{color:rgba(255,255,255,.92)!important}
+.pills{display:flex;gap:16px;height:36px;margin-bottom:8px}
+.pills i{width:56px;height:23px;border-radius:12px;background:linear-gradient(90deg,var(--p) 50%,#fff 50%);rotate:-25deg;animation:bob 2.4s ease-in-out infinite;box-shadow:0 6px 14px rgba(0,0,0,.18)}
+.pills i:nth-child(2){animation-delay:.3s}.pills i:nth-child(3){animation-delay:.6s}
+@keyframes bob{50%{translate:0 9px;rotate:25deg}}
+@keyframes rise{from{opacity:0;translate:0 24px}}
+.searchbox{background:#fff!important;border:2px solid #2f6fd6!important;border-radius:14px!important;box-shadow:none!important}
+.searchbox input{color:#1d2a44!important}.searchbox input::placeholder{color:#7c8aa5}
+.searchbox button{background:#1d2a44!important;color:#fff!important;border-radius:10px!important}
+.warnbar{background:#ffe7a8!important;color:#5c4a12!important;border:0!important;border-radius:14px}
+.section-head h2{font-family:Georgia,serif;color:#1d2a44!important}
+.section-head p{color:#46546f!important}
+.cats button{background:#cfd9ee!important;color:#1d2a44!important;border:0!important;border-radius:20px!important;font-weight:700}
+.cats button.active{background:#2f6fd6!important;color:#fff!important}
+.card{background:#fff!important;border:0!important;border-radius:16px!important;box-shadow:0 10px 26px rgba(29,42,68,.10)!important;animation:rise .45s ease-out backwards}
+.card:nth-child(3n+1){background:#fff1ec!important}
+.card:nth-child(3n+2){background:#eaf2ff!important}
+.card:nth-child(3n){background:#fff7dd!important}
+.card h3{font-family:Georgia,serif;color:#1d2a44!important}
+.card .generic{color:#2f6fd6!important}
+.card p,.card .use{color:#46546f!important}
+.tag{background:rgba(47,111,214,.14)!important;color:#2456a8!important;border:0!important}
+.card-price{color:#0b6b4f!important;background:rgba(95,208,165,.25)!important;border:0!important}
+.view-btn,.card button{color:#2f6fd6!important}
+.drawer-card{background:#fff!important;color:#1d2a44!important}
+.drawer-card h2,.drawer-card h3{font-family:Georgia,serif;color:#1d2a44!important}
+.pricebox{background:#e7f6ee!important;border:1px solid #5fd0a5!important}
+.price-label{color:#0b6b4f!important}.price-val{color:#1d2a44!important}.price-note{color:#46546f!important}
+.variant-row{background:#eaf1fb!important;border:0!important;color:#1d2a44!important}
+.kv-label{color:#2f6fd6!important}
+.online-card{background:#fff!important;color:#1d2a44!important;border:0!important;box-shadow:0 10px 26px rgba(29,42,68,.10)}
+footer{background:#1d2a44!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
