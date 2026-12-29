@@ -33,6 +33,18 @@
   {
    "source": "/medicine/:slug",
    "destination": "/medicine/:slug.html"
+  },
+  {
+   "source": "/medicine-price-in-pakistan",
+   "destination": "/medicine-price-in-pakistan.html"
+  },
+  {
+   "source": "/dawai-ki-qeemat",
+   "destination": "/dawai-ki-qeemat.html"
+  },
+  {
+   "source": "/about",
+   "destination": "/about.html"
   }
  ]
 }
