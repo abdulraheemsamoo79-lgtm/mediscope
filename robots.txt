@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /meds-db.js
+Disallow: /meds-db.json
+Disallow: /MediScope.apk
+
+Sitemap: https://mediscope-flax.vercel.app/sitemap.xml
