@@ -687,3 +687,98 @@ const shareBtn=document.getElementById("shareBtn"); if(shareBtn) shareBtn.onclic
   window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
 };
 
+
+/* ---- Full Pakistan medicine database (DRAP PharmaPrice MRP list) ---- */
+/* Lazy-loaded only when the user searches, so the home page stays fast. */
+let DB = null, dbLoading = null, dbShown = 30, dbMatches = [], dbQuery = "";
+const DB_COLORS = ["#d9534f","#3b7dd8","#e0a100","#7c5cd6","#0e9f8a","#d64570","#2f9e44","#b5651d"];
+function loadDB(){
+  if (DB) return Promise.resolve(DB);
+  if (!dbLoading) dbLoading = fetch("meds-db.json").then(r => r.json()).then(j => { DB = j; return j; });
+  return dbLoading;
+}
+function fmtRs(n){
+  return "Rs " + Number(n).toLocaleString("en-PK", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+function dbPack3d(row){
+  const brand = row[0], generic = row[1];
+  let hash = 0; for (const ch of brand) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+  const c = DB_COLORS[hash % DB_COLORS.length];
+  const text = (brand + " " + generic + " " + row[3]).toLowerCase();
+  const form = /inhaler/.test(text) ? "INHALER" : /cream|ointment|gel/.test(text) ? "CREAM"
+    : /drops|spray/.test(text) ? "DROPS" : /syrup|suspension|solution|liquid/.test(text) ? "SYRUP"
+    : /capsule/.test(text) ? "CAPSULES" : /injection|vial|ampoule/.test(text) ? "INJECTION" : "TABLETS";
+  const short = brand.length > 22 ? brand.slice(0, 22) + "…" : brand;
+  return `<div class="pack-scene" aria-hidden="true"><div class="pack3d" style="--c:${c}">
+    <div class="pack-front"><div class="pack-band">${form}</div><div class="pack-name">${esc(short)}</div>
+    <div class="pack-generic">${esc(generic)}</div><div class="pack-cat">${esc(row[3])}</div>
+    <div class="pack-cross">+</div></div>
+    <div class="pack-side"><span>${esc(short)}</span></div>
+    <div class="pack-top"></div>
+  </div><div class="pack-shadow"></div></div>`;
+}
+function renderDB(){
+  const section = document.getElementById("dbSection");
+  const box = document.getElementById("dbResults");
+  const count = document.getElementById("dbCount");
+  const title = document.getElementById("dbTitle");
+  if (!dbQuery || dbQuery.length < 3){ section.hidden = true; return; }
+  section.hidden = false;
+  title.textContent = "Pakistan medicine database — “" + dbQuery + "”";
+  if (!dbMatches.length){
+    count.textContent = "";
+    box.innerHTML = `<div class="online-card"><h3>Not in the official price list</h3>
+      <p>No pack matching “${esc(dbQuery)}” is in the DRAP PharmaPrice list (essential and low-priced medicines). Press Enter for the official medicine label, or check the spelling on the pack.</p></div>`;
+    return;
+  }
+  const shown = dbMatches.slice(0, dbShown);
+  count.textContent = dbMatches.length + (dbMatches.length === 1 ? " pack" : " packs") +
+    " found — exact DRAP MRP price for every pack";
+  box.innerHTML = shown.map(row => {
+    let hash = 0; for (const ch of row[0]) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
+    const c = DB_COLORS[hash % DB_COLORS.length];
+    return `<details class="card db-card" style="--c:${c}">
+    <summary><i></i><span><b>${esc(row[0])}</b><small>${esc(row[1])} · ${esc(row[3])}</small><span class="price card-price">${fmtRs(row[4])} · DRAP MRP</span></span><em>+</em></summary>
+    <div class="body">${dbPack3d(row)}
+      <div class="pricebox"><span class="price-label">Exact price in Pakistan — DRAP MRP</span>
+      <span class="price-val">${fmtRs(row[4])}</span>
+      <span class="price-note">Official maximum retail price (MRP) from the DRAP PharmaPrice list for this exact pack. No pharmacy may charge above the MRP printed on the pack.</span></div>
+      <h2>Generic name</h2><p>${esc(row[1] || "—")}</p>
+      <h2>Pack size</h2><p>${esc(row[3] || "—")}</p>
+      <h2>Manufacturer</h2><p>${esc(DB.makers[row[2]] || "—")}</p>
+      <button class="bigbtn" onclick="onlineSearch('${esc(row[1].split(" ")[0] || row[0])}')">Read the official medicine label</button>
+    </div></details>`;
+  }).join("") + (dbMatches.length > dbShown
+    ? `<button class="bigbtn" id="dbMoreBtn">Show more packs (${dbMatches.length - dbShown} remaining)</button>` : "");
+  const more = document.getElementById("dbMoreBtn");
+  if (more) more.onclick = () => { dbShown += 30; renderDB(); };
+}
+async function dbSearch(raw){
+  dbQuery = raw.trim();
+  dbShown = 30;
+  if (dbQuery.length < 3){ dbMatches = []; renderDB(); return; }
+  const section = document.getElementById("dbSection");
+  section.hidden = false;
+  document.getElementById("dbTitle").textContent = "Pakistan medicine database — “" + dbQuery + "”";
+  document.getElementById("dbCount").textContent = "Loading the full medicine database…";
+  try {
+    const db = await loadDB();
+    const q = dbQuery.toLowerCase();
+    const starts = [], contains = [];
+    for (const row of db.rows){
+      const brand = row[0].toLowerCase(), generic = row[1].toLowerCase();
+      if (brand.startsWith(q) || generic.startsWith(q)) starts.push(row);
+      else if (brand.includes(q) || generic.includes(q)) contains.push(row);
+    }
+    dbMatches = starts.concat(contains);
+  } catch(e){ dbMatches = []; }
+  renderDB();
+}
+let dbTimer = null;
+input.addEventListener("input", () => {
+  clearTimeout(dbTimer);
+  dbTimer = setTimeout(() => dbSearch(input.value), 350);
+});
+document.getElementById("searchForm").addEventListener("submit", () => {
+  if (input.value.trim()) dbSearch(input.value.trim());
+});
