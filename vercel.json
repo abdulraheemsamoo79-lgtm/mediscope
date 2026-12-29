@@ -45,6 +45,10 @@
   {
    "source": "/about",
    "destination": "/about.html"
+  },
+  {
+   "source": "/mediscope-apk",
+   "destination": "/mediscope-apk.html"
   }
  ]
 }
