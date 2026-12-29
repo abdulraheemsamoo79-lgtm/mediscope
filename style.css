@@ -88,3 +88,7 @@ border-radius:10px 10px 0 0;transform:rotateX(90deg);transform-origin:bottom}
 .sug-item b{font-family:"Source Serif 4",Georgia,serif;font-size:18px;display:block}
 .sug-item small{color:#46546f;display:block;font-size:14px}
 .sug-price{color:#0b6b4f;font-weight:600;font-size:14px;text-align:right;max-width:45%}
+
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.apk-btn{font-size:14px;font-weight:600;color:#fff;background:#2f6fd6;text-decoration:none;padding:8px 14px;border-radius:20px;white-space:nowrap;box-shadow:0 6px 16px rgba(47,111,214,.35)}
+.apk-btn:active{transform:scale(.95)}
