@@ -782,3 +782,49 @@ input.addEventListener("input", () => {
 document.getElementById("searchForm").addEventListener("submit", () => {
   if (input.value.trim()) dbSearch(input.value.trim());
 });
+
+/* Live suggestions: type -> results appear, tap one -> full info */
+const suggestBox = document.getElementById("suggest");
+let sugTimer = null;
+async function showSuggest(){
+  const q = input.value.trim().toLowerCase();
+  if (q.length < 2){ suggestBox.hidden = true; return; }
+  const items = [];
+  for (const m of MEDS){
+    if ((m[0]+" "+m[1]).toLowerCase().includes(q))
+      items.push({name:m[0], sub:m[1]+" · "+m[2], price:PRICES[m[0]]||""});
+    if (items.length >= 4) break;
+  }
+  try {
+    const db = await loadDB();
+    if (input.value.trim().toLowerCase() !== q) return;
+    const seen = new Set(items.map(i=>i.name.toLowerCase()));
+    for (const row of db.rows){
+      if (items.length >= 9) break;
+      const brand = row[0];
+      if (seen.has(brand.toLowerCase())) continue;
+      if (brand.toLowerCase().startsWith(q) || row[1].toLowerCase().startsWith(q)){
+        seen.add(brand.toLowerCase());
+        items.push({name:brand, sub:row[1]+" · "+row[3], price:fmtRs(row[4])+" · DRAP MRP"});
+      }
+    }
+  } catch(e){}
+  if (!items.length){ suggestBox.hidden = true; return; }
+  suggestBox.innerHTML = items.map(i =>
+    `<button type="button" class="sug-item" data-name="${esc(i.name)}"><span><b>${esc(i.name)}</b><small>${esc(i.sub)}</small></span><span class="sug-price">${esc(i.price)}</span></button>`).join("");
+  suggestBox.hidden = false;
+  suggestBox.querySelectorAll(".sug-item").forEach(b => b.onclick = () => pickMedicine(b.dataset.name));
+}
+async function pickMedicine(name){
+  suggestBox.hidden = true;
+  input.value = name; query = name; render();
+  input.blur();
+  await dbSearch(name);
+  const first = document.querySelector("#dbResults details.db-card") || document.querySelector("#grid details.card");
+  if (first){ first.open = true; first.scrollIntoView({behavior:"smooth", block:"start"}); }
+  const med = MEDS.find(m => m[0].toLowerCase() === name.toLowerCase());
+  onlineSearch(med ? med[1] : name);
+}
+input.addEventListener("input", () => { clearTimeout(sugTimer); sugTimer = setTimeout(showSuggest, 200); });
+input.addEventListener("focus", showSuggest);
+document.addEventListener("click", e => { if (!e.target.closest(".search-wrap")) suggestBox.hidden = true; });
